@@ -1,0 +1,22 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+.idea/
+__pycache__/
+*.pyc
+server/data/
+server/local.env
+agent.json
+!agent/Aetherlink.Agent/agent.example.json
+*.log
+# 本机数据 / 凭据 / 备份, 不要提交
+.env
+*.env
+!server/deploy/env.example
+secret.key
+*.db
+*.sqlite*
+*.bak
+*.bak-*

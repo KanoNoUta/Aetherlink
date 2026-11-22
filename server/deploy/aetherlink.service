@@ -1,0 +1,26 @@
+[Unit]
+Description=Aetherlink FF14 训练机控制服务器 (aether.kanonouta.com)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/aetherlink
+ExecStart=/usr/bin/python3 -m aetherlink_server
+EnvironmentFile=/etc/aetherlink/env
+Environment=HOST=127.0.0.1 PORT=38740 DATA_DIR=/var/lib/aetherlink WEB_DIR=/opt/aetherlink/web PYTHONUNBUFFERED=1
+DynamicUser=yes
+StateDirectory=aetherlink
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

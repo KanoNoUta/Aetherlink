@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetherlink 控制台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="loginForm" class="card">
+    <h1>Aetherlink</h1>
+    <p class="muted">FF14 训练机远程控制</p>
+    <input id="loginPassword" type="password" placeholder="管理密码" autocomplete="current-password" required autofocus>
+    <button type="submit">登录</button>
+    <p id="loginError" class="error"></p>
+  </form>
+</div>
+
+<div id="main" class="hidden">
+  <header>
+    <div class="brand">Aetherlink</div>
+    <nav id="tabs">
+      <a data-tab="overview" href="#overview">总览</a>
+      <a data-tab="accounts" href="#accounts">账号</a>
+      <a data-tab="orders" href="#orders">老板订单</a>
+      <a data-tab="devices" href="#devices">机器码</a>
+      <a data-tab="proxies" href="#proxies">代理</a>
+      <a data-tab="agents" href="#agents">训练机</a>
+      <a data-tab="events" href="#events">日志</a>
+    </nav>
+    <div class="right">
+      <span id="wsState" class="dot off" title="实时连接"></span>
+      <button class="ghost" id="logoutBtn">退出</button>
+    </div>
+  </header>
+  <div id="loadbar" class="loadbar"></div>
+  <div id="wsBanner" class="ws-banner hidden">实时连接断开, 正在重连… 页面上的状态可能不是最新的</div>
+  <div id="promptBar" class="prompt-bar hidden"></div>
+  <main id="view"></main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-body card" id="modalBody"></div></div>
+<div id="ask" class="modal ask hidden"><div class="modal-body card" id="askBody"></div></div>
+<div id="toasts" class="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>

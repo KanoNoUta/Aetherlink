@@ -1,0 +1,247 @@
+<Window x:Class="XIVLauncher.Windows.GameClientFileTaskWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:viewModel="clr-namespace:XIVLauncher.Windows.ViewModel"
+        mc:Ignorable="d"
+        Title="客户端文件任务"
+        WindowStartupLocation="CenterOwner"
+        Icon="pack://application:,,,/Resources/dalamud_icon.ico"
+        ResizeMode="NoResize"
+        TextElement.Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStyle="None"
+        Width="440"
+        SizeToContent="Height"
+        Closing="GameClientFileTaskWindow_OnClosing"
+        d:DataContext="{d:DesignInstance viewModel:GameClientFileTaskWindowViewModel}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard Storyboard="{StaticResource WindowLoadAnimation}" />
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Grid Margin="16">
+        <materialDesign:Card x:Name="WindowAnimationLayer"
+                             Background="{DynamicResource MaterialDesign.Brush.Background}"
+                             UniformCornerRadius="16"
+                             Opacity="0"
+                             materialDesign:ElevationAssist.Elevation="Dp8">
+            <materialDesign:Card.RenderTransform>
+                <TranslateTransform x:Name="WindowAnimationLayerTransform" Y="20" />
+            </materialDesign:Card.RenderTransform>
+
+            <Grid Margin="24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /> <!-- Header -->
+                    <RowDefinition Height="Auto" /> <!-- Phase -->
+                    <RowDefinition Height="Auto" /> <!-- SubTasks -->
+                    <RowDefinition Height="Auto" /> <!-- Main Progress -->
+                    <RowDefinition Height="Auto" /> <!-- Metrics -->
+                    <RowDefinition Height="Auto" /> <!-- Actions -->
+                </Grid.RowDefinitions>
+
+                <!-- Header Area -->
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon Kind="CloudDownloadOutline"
+                                             Width="32" Height="32"
+                                             VerticalAlignment="Center"
+                                             Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                                             Margin="0,0,16,0" />
+                    <TextBlock Grid.Column="1"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                               Style="{StaticResource MaterialDesignHeadline6TextBlock}"
+                               VerticalAlignment="Center"
+                               Text="{Binding Title}"
+                               FontWeight="Bold" />
+                </Grid>
+
+                <!-- Status & Phase Details -->
+                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                    <TextBlock Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                               Style="{StaticResource MaterialDesignSubtitle2TextBlock}"
+                               Text="{Binding PhaseText}"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                               Style="{StaticResource MaterialDesignBody2TextBlock}"
+                               Opacity="0.65"
+                               Margin="0,4,0,0"
+                               Text="{Binding DetailText}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Items (Sub-tasks) -->
+                <!-- Use ScrollViewer to prevent window from growing infinitely -->
+                <ScrollViewer Grid.Row="2"
+                              MaxHeight="120"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Margin="0,0,0,16">
+                    <!-- Invisible wrapper for dynamic height handling without jumping -->
+                    <ItemsControl ItemsSource="{Binding Items, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="{Binding Title}"
+                                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                               Opacity="0.8"
+                                               Margin="0,0,0,4"
+                                               TextTrimming="CharacterEllipsis"
+                                               TextWrapping="NoWrap" />
+
+                                    <ProgressBar Grid.Row="1"
+                                                 Height="4"
+                                                 materialDesign:TransitionAssist.DisableTransitions="True"
+                                                 Value="{Binding Progress, Mode=OneWay}"
+                                                 IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                                                 Foreground="{DynamicResource MaterialDesign.Brush.Secondary}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Main Progress -->
+                <Grid Grid.Row="3" Margin="0,0,0,12">
+                    <ProgressBar Height="6"
+                                 materialDesign:TransitionAssist.DisableTransitions="True"
+                                 Value="{Binding Progress, Mode=OneWay}"
+                                 IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}" />
+                </Grid>
+
+                <!-- Metrics (Status, Speed, ETA) -->
+                <!-- Compact inline layout -->
+                <Grid Grid.Row="4" Margin="0,0,0,24">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusText}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusText}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="DataUsage" VerticalAlignment="Center" Width="16" Height="16"
+                                                 Opacity="0.6" Margin="0,0,6,0" />
+                        <TextBlock Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Opacity="0.8"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding StatusText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SpeedText}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SpeedText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <materialDesign:PackIcon Kind="Speedometer" VerticalAlignment="Center" Width="16" Height="16"
+                                                 Opacity="0.6" Margin="0,0,6,0" />
+                        <TextBlock Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Opacity="0.8"
+                                   Text="{Binding SpeedText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EtaText}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding EtaText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <materialDesign:PackIcon Kind="ClockOutline" VerticalAlignment="Center" Width="16" Height="16"
+                                                 Opacity="0.6" Margin="0,0,6,0" />
+                        <TextBlock Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Opacity="0.8"
+                                   Text="{Binding EtaText}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Actions -->
+                <StackPanel Grid.Row="5"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <Button Content="{Binding SecondaryButtonText}"
+                            Command="{Binding SecondaryButtonCommand}"
+                            IsEnabled="{Binding IsSecondaryButtonEnabled, Mode=OneWay}"
+                            Visibility="{Binding IsSecondaryButtonVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            materialDesign:ButtonAssist.CornerRadius="6"
+                            MinWidth="96"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="12,0,0,0" />
+
+                    <Button Content="{Binding CloseButtonText}"
+                            Command="{Binding CloseButtonCommand}"
+                            IsEnabled="{Binding IsCloseButtonEnabled, Mode=OneWay}"
+                            Visibility="{Binding IsCloseButtonVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            materialDesign:ButtonAssist.CornerRadius="6"
+                            MinWidth="96"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="12,0,0,0" />
+
+                    <Button Content="{Binding PrimaryButtonText}"
+                            Command="{Binding PrimaryButtonCommand}"
+                            IsEnabled="{Binding IsPrimaryButtonEnabled, Mode=OneWay}"
+                            Visibility="{Binding IsPrimaryButtonVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            materialDesign:ButtonAssist.CornerRadius="6"
+                            MinWidth="96"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="12,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </materialDesign:Card>
+    </Grid>
+</Window>

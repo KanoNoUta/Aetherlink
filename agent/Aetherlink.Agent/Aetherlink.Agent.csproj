@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <PlatformTarget>x64</PlatformTarget>
+        <Platforms>x64</Platforms>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>preview</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AssemblyName>Aetherlink.Agent</AssemblyName>
+        <RootNamespace>Aetherlink.Agent</RootNamespace>
+        <Version>0.1.0</Version>
+        <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <NoWarn>$(NoWarn);CS8618;MSB3270;NU1903</NoWarn>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <!-- XIVLauncher.ArgReader 是 exe 项目, 发布时会带两份 deps.json -->
+        <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.Account\XIVLauncher.Account.csproj" />
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.Common\XIVLauncher.Common.csproj" />
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.Common.Http\XIVLauncher.Common.Http.csproj" />
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.Login\XIVLauncher.Login.csproj" />
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.Dalamud\XIVLauncher.Dalamud.csproj" />
+        <ProjectReference Include="..\..\launcher\src\XIVLauncher.DCTravel\XIVLauncher.DCTravel.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Serilog" Version="4.3.1" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="agent.example.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- 国服卫月 (XIVLauncherCN) API15. 引用默认取 %APPDATA%\XIVLauncherCN\addon\Hooks\dev\, 可用 -p:DalamudRoot=... 覆盖 -->
+    <PropertyGroup>
+        <XIVLauncherRoot Condition="'$(XIVLauncherRoot)' == ''">$(APPDATA)\XIVLauncherCN</XIVLauncherRoot>
+        <DalamudRoot Condition="'$(DalamudRoot)' == ''">$(XIVLauncherRoot)\addon\Hooks\dev\</DalamudRoot>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <Platforms>x64</Platforms>
+        <PlatformTarget>x64</PlatformTarget>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>preview</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AssemblyName>Aetherlink</AssemblyName>
+        <RootNamespace>Aetherlink.Plugin</RootNamespace>
+        <Version>0.1.0</Version>
+        <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <OutputPath>bin\$(Configuration)\Aetherlink\</OutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="Dalamud"><HintPath>$(DalamudRoot)Dalamud.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Dalamud.Bindings.ImGui"><HintPath>$(DalamudRoot)Dalamud.Bindings.ImGui.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="FFXIVClientStructs"><HintPath>$(DalamudRoot)FFXIVClientStructs.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="InteropGenerator.Runtime"><HintPath>$(DalamudRoot)InteropGenerator.Runtime.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Lumina"><HintPath>$(DalamudRoot)Lumina.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Lumina.Excel"><HintPath>$(DalamudRoot)Lumina.Excel.dll</HintPath><Private>false</Private></Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="Aetherlink.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <Target Name="CheckDalamud" BeforeTargets="ResolveAssemblyReferences">
+        <Error Condition="!Exists('$(DalamudRoot)Dalamud.dll')" Text="找不到 $(DalamudRoot)Dalamud.dll, 用 -p:DalamudRoot=卫月 dev 目录\ 指定" />
+    </Target>
+
+</Project>

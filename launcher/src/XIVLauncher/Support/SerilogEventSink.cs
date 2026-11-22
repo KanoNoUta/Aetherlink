@@ -1,0 +1,44 @@
+using Serilog.Core;
+using Serilog.Events;
+
+namespace XIVLauncher.Support;
+
+/// <summary>
+///     Serilog event sink.
+/// </summary>
+public class SerilogEventSink : ILogEventSink
+{
+    /// <summary>
+    ///     Gets the default instance.
+    /// </summary>
+    public static SerilogEventSink Instance => instance ??= new SerilogEventSink(null);
+
+    private readonly IFormatProvider  formatProvider;
+    private static   SerilogEventSink instance;
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="SerilogEventSink" /> class.
+    /// </summary>
+    /// <param name="formatProvider">Logging format provider.</param>
+    private SerilogEventSink(IFormatProvider formatProvider) =>
+        this.formatProvider = formatProvider;
+
+    /// <summary>
+    ///     Emit a log event.
+    /// </summary>
+    /// <param name="logEvent">Log event to be emitted.</param>
+    public void Emit(LogEvent logEvent)
+    {
+        var message = logEvent.RenderMessage(formatProvider);
+
+        if (logEvent.Exception != null)
+            message += "\n" + logEvent.Exception;
+
+        LogLine?.Invoke(this, (message, logEvent.Level, logEvent.Timestamp, logEvent.Exception));
+    }
+
+    /// <summary>
+    ///     Event on a log line being emitted.
+    /// </summary>
+    public event EventHandler<(string Line, LogEventLevel Level, DateTimeOffset TimeStamp, Exception? Exception)>? LogLine;
+}

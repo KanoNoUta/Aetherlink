@@ -1,0 +1,17 @@
+{
+  "Author": "kano",
+  "Name": "Aetherlink",
+  "InternalName": "Aetherlink",
+  "AssemblyVersion": "0.1.0.0",
+  "Description": "Aetherlink 训练机控制插件: 连接 Aetherlink 服务器, 上报角色/装备/耐久状态, 接收组队、切职业、一键最强、修理等指令.",
+  "Punchline": "Aetherlink 远程控制",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/KanoNoUta/Aetherlink",
+  "Tags": [ "aetherlink", "remote" ],
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false,
+  "LoadPriority": 0,
+  "AcceptsFeedback": false
+}
